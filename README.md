@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-
 # Aqua Glass Presence
-
-水色ガラスデザインのDiscord Rich Presence管理ツールです。
+UI・UX重視のDiscord Rich Presence管理ツール。
 
