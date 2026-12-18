@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aqua Glass Presence</title>
+  <style>
+    :root {
+      --text-main: #0c4a6e;
+      --text-sub: #0369a1;
+      --text-muted: #0284c7;
+      --accent: #0ea5e9;
+      --accent-2: #22d3ee;
+      --warn: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, #e0f7ff 0%, #bae6fd 35%, #7dd3fc 68%, #67e8f9 100%);
+      background-size: 220% 220%;
+      animation: bgFlow 12s ease-in-out infinite alternate;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @keyframes bgFlow {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 100% 100%; }
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(40px);
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: rgba(255, 255, 255, 0.72);
+      top: -80px;
+      left: -60px;
+      animation: float1 9s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 360px;
+      height: 360px;
+      background: rgba(56, 189, 248, 0.55);
+      bottom: -80px;
+      right: -40px;
+      animation: float2 11s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: rgba(165, 243, 252, 0.85);
+      top: 55%;
+      left: 38%;
+      animation: float3 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes float1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(80px, 50px) scale(1.15); }
+    }
+
+    @keyframes float2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-70px, -60px) scale(1.18); }
+    }
+
+    @keyframes float3 {
+      0% { transform: translate(-50%, -50%) scale(0.9); }
+      100% { transform: translate(-30%, -70%) scale(1.25); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: 1.22fr 0.78fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glass-panel {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-bottom-color: rgba(186, 230, 253, 0.7);
+      border-radius: 26px;
+      padding: 26px;
+      box-shadow:
+        0 20px 50px rgba(2, 132, 199, 0.2),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-panel::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.45),
+        transparent
+      );
+      transform: rotate(24deg);
+      pointer-events: none;
+      animation: shimmer 6.5s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { left: -60%; }
+      45%, 100% { left: 140%; }
+    }
+
+    .panel-top {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #0369a1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-toggle-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid #ffffff;
+      color: #0284c7;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .help-toggle-btn:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.26);
+    }
+
+    .help-toggle-btn.active {
+      background: linear-gradient(120deg, #0ea5e9, #22d3ee);
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .panel-desc {
+      position: relative;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      opacity: 0.88;
+    }
+
+    /* クリックで開閉する操作説明ドロワー */
+    .guide-drawer {
+      position: relative;
+      display: none;
+      margin-bottom: 16px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.12);
+      animation: drawerPop 0.22s ease-out;
+    }
+
+    .guide-drawer.open {
+      display: block;
+    }
+
+    @keyframes drawerPop {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 10px;
+    }
+
+    .guide-close {
+      background: rgba(14, 165, 233, 0.14);
+      color: #0369a1;
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .guide-close:hover {
+      background: rgba(14, 165, 233, 0.24);
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #0c4a6e;
+    }
+
+    .guide-list li strong {
+      color: #0284c7;
+    }
+
+    .guide-list a {
+      color: #0284c7;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .preset-bar {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .preset-chip:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+    }
+
+    .form-group {
+      position: relative;
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-config-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .btn-config-card:hover {
+      background: rgba(255, 255, 255, 0.58);
+      transform: translateY(-1px);
+    }
+
+    .btn-config-header {
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: #0284c7;
+      margin-bottom: 8px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-row {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 170px;
+      padding: 13px 18px;
+      background: linear-gradient(120deg, #0ea5e9, #22d3ee, #38bdf8);
+      background-size: 200% 200%;
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.42);
+      animation: btnShift 4s ease infinite;
+    }
+
+    @keyframes btnShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      padding: 13px 16px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #0369a1;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+
+    .btn-secondary:hover {
+      background: #ffffff;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.7);
+      animation: rippleAnim 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .toast {
+      position: relative;
+      margin-top: 12px;
+      min-height: 22px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    .toast.warn {
+      color: var(--warn);
+    }
+
+    .preview-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.14);
+      transition: transform 0.25s ease, box-shadow 0.35s ease;
+    }
+
+    .preview-card.pulse {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.45), 0 18px 40px rgba(14, 165, 233, 0.35);
+    }
+
+    .preview-header {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #0284c7;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      box-shadow: 0 0 10px rgba(14, 165, 233, 0.85);
+      animation: blinkDot 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .rp-body {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .rp-art {
+      width: 80px;
+      height: 80px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #e0f2fe, #7dd3fc);
+      border: 2px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      animation: floatArt 3.5s ease-in-out infinite;
+    }
+
+    @keyframes floatArt {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
+    }
+
+    .rp-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rp-app-name {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: #0c4a6e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rp-line {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #0369a1;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rp-elapsed {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0284c7;
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rp-buttons {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rp-btn-mock {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1.5px solid #ffffff;
+      color: #0369a1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rp-btn-mock:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.22);
+    }
+
+    .rp-btn-mock.hidden {
+      display: none;
+    }
+
+    .rp-btn-url {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #0284c7;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <main class="app-shell">
+    <section class="glass-panel">
+      <div class="panel-top">
+        <h1 class="panel-title">💎 Aqua Glass Presence</h1>
+        <button id="guideToggleBtn" class="help-toggle-btn" type="button" aria-expanded="false">
+          📖 操作説明を開く
+        </button>
+      </div>
+      <p class="panel-desc">各自の Application ID を入れて Discord に反映できます。</p>
+
+      <div id="guideDrawer" class="guide-drawer" aria-hidden="true">
+        <div class="guide-header">
+          <span>はじめて使う人向けガイド</span>
+          <button id="guideCloseBtn" class="guide-close" type="button">閉じる</button>
+        </div>
+        <ul class="guide-list">
+          <li><strong>① Application IDの入手：</strong> <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord Developer Portal</a> で「New Application」を作り、General Information の <strong>APPLICATION ID</strong> をコピーして貼り付けます（自動保存されます）。</li>
+          <li><strong>② Discordアプリを起動：</strong> PC版のDiscordデスクトップアプリを開いた状態で、裏側サーバー（<code>python server.py</code>）を起動しておきます。</li>
+          <li><strong>③ テキストとボタンを設定：</strong> 1行目・2行目やボタンのラベル・URL（<code>https://</code>〜）を入力します。プリセットで一発切替もできます。</li>
+          <li><strong>④ 反映＆解除：</strong> 「Discordに反映」でプロフィールに表示され、「表示を消す」でオフにできます（※自分のボタンは自分からは押せません）。</li>
+        </ul>
+      </div>
+
+      <div class="preset-bar">
+        <button class="preset-chip" type="button" data-preset="dev">💻 開発中</button>
+        <button class="preset-chip" type="button" data-preset="game">🎮 ゲーム</button>
+        <button class="preset-chip" type="button" data-preset="chill">☕ 休憩中</button>
+      </div>
+
+      <div class="form-group">
+        <label for="clientId">Discord Application ID（各自の数字ID・自動保存）</label>
+        <input id="clientId" type="text" placeholder="例: 123456789012345678" />
+      </div>
+
+      <div class="form-group">
+        <label for="appName">アプリ名プレビュー表示（Developer Portalのアプリ名がDiscordに出ます）</label>
+        <input id="appName" type="text" value="Aqua Studio" />
+      </div>
+
+      <div class="form-group">
+        <label for="details">1行目（Details）</label>
+        <input id="details" type="text" value="水色ガラスUIを制作中" />
+      </div>
+
+      <div class="form-group">
+        <label for="state">2行目（State）</label>
+        <input id="state" type="text" value="VSCodeで実験中" />
+      </div>
+
+      <div class="btn-config-card">
+        <div class="btn-config-header">ボタン 1</div>
+        <div class="row-2">
+          <div>
+            <label for="btn1Label">ラベル</label>
+            <input id="btn1Label" type="text" value="GitHubを見る" />
+          </div>
+          <div>
+            <label for="btn1Url">URL（https://〜）</label>
+            <input id="btn1Url" type="url" value="https://github.com" placeholder="https://example.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-config-card">
+        <div class="btn-config-header">ボタン 2</div>
+        <div class="row-2">
+          <div>
+            <label for="btn2Label">ラベル</label>
+            <input id="btn2Label" type="text" value="ポートフォリオ" />
+          </div>
+          <div>
+            <label for="btn2Url">URL（https://〜）</label>
+            <input id="btn2Url" type="url" value="https://example.com" placeholder="https://example.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="saveBtn" class="btn-primary" type="button">Discordに反映</button>
+        <button id="clearBtn" class="btn-secondary" type="button">表示を消す</button>
+        <button id="resetBtn" class="btn-secondary" type="button">リセット</button>
+      </div>
+      <div id="toast" class="toast"></div>
+    </section>
+
+    <section class="glass-panel">
+      <div class="panel-title">✨ Live Preview</div>
+      <p class="panel-desc">プロフィール表示のイメージです。</p>
+
+      <div class="preview-card">
+        <div class="preview-header">
+          <span class="live-dot"></span>
+          <span>アクティビティをプレイ中</span>
+        </div>
+        <div class="rp-body">
+          <div class="rp-art" id="artIcon">💎</div>
+          <div class="rp-text">
+            <div class="rp-app-name" id="prevAppName">Aqua Studio</div>
+            <div class="rp-line" id="prevDetails">水色ガラスUIを制作中</div>
+            <div class="rp-line" id="prevState">VSCodeで実験中</div>
+            <div class="rp-elapsed" id="prevElapsed">00:01 経過</div>
+          </div>
+        </div>
+
+        <div class="rp-buttons">
+          <div id="prevBtn1" class="rp-btn-mock"></div>
+          <div id="prevBtn2" class="rp-btn-mock"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000";
+    const STORAGE_KEY_CLIENT_ID = "aqua_glass_client_id";
+
+    const guideToggleBtn = document.getElementById("guideToggleBtn");
+    const guideCloseBtn = document.getElementById("guideCloseBtn");
+    const guideDrawer = document.getElementById("guideDrawer");
+
+    const inputs = {
+      clientId: document.getElementById("clientId"),
+      appName: document.getElementById("appName"),
+      details: document.getElementById("details"),
+      state: document.getElementById("state"),
+      btn1Label: document.getElementById("btn1Label"),
+      btn1Url: document.getElementById("btn1Url"),
+      btn2Label: document.getElementById("btn2Label"),
+      btn2Url: document.getElementById("btn2Url"),
+    };
+
+    const preview = {
+      artIcon: document.getElementById("artIcon"),
+      appName: document.getElementById("prevAppName"),
+      details: document.getElementById("prevDetails"),
+      state: document.getElementById("prevState"),
+      btn1: document.getElementById("prevBtn1"),
+      btn2: document.getElementById("prevBtn2"),
+      elapsed: document.getElementById("prevElapsed"),
+      card: document.querySelector(".preview-card"),
+      toast: document.getElementById("toast"),
+    };
+
+    const PRESETS = {
+      dev: {
+        icon: "💻",
+        appName: "Aqua Studio",
+        details: "水色ガラスUIを制作中",
+        state: "VSCodeでコーディング中",
+        btn1Label: "GitHubを見る",
+        btn1Url: "https://github.com",
+        btn2Label: "ポートフォリオ",
+        btn2Url: "https://example.com",
+      },
+      game: {
+        icon: "🎮",
+        appName: "Game Time",
+        details: "ランクマッチ挑戦中",
+        state: "ボイスチャット歓迎",
+        btn1Label: "Twitch",
+        btn1Url: "https://twitch.tv",
+        btn2Label: "",
+        btn2Url: "",
+      },
+      chill: {
+        icon: "☕",
+        appName: "Chill Mode",
+        details: "ちょっと休憩中",
+        state: "音楽を聴いています",
+        btn1Label: "プレイリスト",
+        btn1Url: "https://open.spotify.com",
+        btn2Label: "",
+        btn2Url: "",
+      },
+    };
+
+    let seconds = 1;
+
+    function setGuideOpen(isOpen) {
+      guideDrawer.classList.toggle("open", isOpen);
+      guideDrawer.setAttribute("aria-hidden", String(!isOpen));
+      guideToggleBtn.classList.toggle("active", isOpen);
+      guideToggleBtn.setAttribute("aria-expanded", String(isOpen));
+      guideToggleBtn.textContent = isOpen ? "📖 操作説明を閉じる" : "📖 操作説明を開く";
+    }
+
+    guideToggleBtn.addEventListener("click", (e) => {
+      spawnRipple(e, e.currentTarget);
+      const nextState = !guideDrawer.classList.contains("open");
+      setGuideOpen(nextState);
+    });
+
+    guideCloseBtn.addEventListener("click", () => {
+      setGuideOpen(false);
+    });
+
+    const savedId = localStorage.getItem(STORAGE_KEY_CLIENT_ID);
+    if (savedId) {
+      inputs.clientId.value = savedId;
+    }
+
+    inputs.clientId.addEventListener("input", () => {
+      localStorage.setItem(STORAGE_KEY_CLIENT_ID, inputs.clientId.value.trim());
+    });
+
+    function isValidHttpUrl(str) {
+      try {
+        const u = new URL(str);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderButtonPreview(el, labelVal, urlVal) {
+      const label = labelVal.trim();
+      const url = urlVal.trim();
+      if (!label) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+        return;
+      }
+      el.classList.remove("hidden");
+      const urlNote = url || "URL未設定";
+      el.innerHTML = `<span>${escapeHtml(label)}</span><span class="rp-btn-url">${escapeHtml(urlNote)}</span>`;
+    }
+
+    function syncPreview() {
+      preview.appName.textContent = inputs.appName.value.trim() || "名称未設定";
+      preview.details.textContent = inputs.details.value.trim() || "—";
+      preview.state.textContent = inputs.state.value.trim() || "—";
+      renderButtonPreview(preview.btn1, inputs.btn1Label.value, inputs.btn1Url.value);
+      renderButtonPreview(preview.btn2, inputs.btn2Label.value, inputs.btn2Url.value);
+    }
+
+    function pulseCard() {
+      preview.card.classList.remove("pulse");
+      void preview.card.offsetWidth;
+      preview.card.classList.add("pulse");
+      setTimeout(() => preview.card.classList.remove("pulse"), 500);
+    }
+
+    function spawnRipple(e, btn) {
+      const circle = document.createElement("span");
+      const d = Math.max(btn.clientWidth, btn.clientHeight);
+      const rect = btn.getBoundingClientRect();
+      circle.style.width = circle.style.height = `${d}px`;
+      circle.style.left = `${e.clientX - rect.left - d / 2}px`;
+      circle.style.top = `${e.clientY - rect.top - d / 2}px`;
+      circle.classList.add("ripple");
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 600);
+    }
+
+    function showToast(msg, isWarn = false) {
+      preview.toast.classList.toggle("warn", isWarn);
+      preview.toast.textContent = msg;
+    }
+
+    Object.values(inputs).forEach((el) => {
+      if (el !== inputs.clientId) {
+        el.addEventListener("input", syncPreview);
+      }
+    });
+
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", (e) => {
+        spawnRipple(e, chip);
+        const p = PRESETS[chip.dataset.preset];
+        if (!p) return;
+        preview.artIcon.textContent = p.icon;
+        inputs.appName.value = p.appName;
+        inputs.details.value = p.details;
+        inputs.state.value = p.state;
+        inputs.btn1Label.value = p.btn1Label;
+        inputs.btn1Url.value = p.btn1Url;
+        inputs.btn2Label.value = p.btn2Label;
+        inputs.btn2Url.value = p.btn2Url;
+        seconds = 0;
+        syncPreview();
+        pulseCard();
+        showToast(`「${chip.textContent}」に切り替えました！`);
+      });
+    });
+
+    setInterval(() => {
+      seconds += 1;
+      const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      preview.elapsed.textContent = `${mins}:${secs} 経過`;
+    }, 1000);
+
+    document.getElementById("saveBtn").addEventListener("click", async (e) => {
+      spawnRipple(e, e.currentTarget);
+
+      const clientId = inputs.clientId.value.trim();
+      const b1Label = inputs.btn1Label.value.trim();
+      const b1Url = inputs.btn1Url.value.trim();
+      const b2Label = inputs.btn2Label.value.trim();
+      const b2Url = inputs.btn2Url.value.trim();
+
+      const badBtn1 = b1Label && !isValidHttpUrl(b1Url);
+      const badBtn2 = b2Label && !isValidHttpUrl(b2Url);
+
+      seconds = 0;
+      preview.elapsed.textContent = "00:00 経過";
+      pulseCard();
+
+      if (!clientId) {
+        showToast("先に Discord Application ID を入力してください。", true);
+        return;
+      }
+
+      if (badBtn1 || badBtn2) {
+        showToast("注意：ラベルがあるボタンのURLは https:// から始まる形式にしてください。", true);
+        return;
+      }
+
+      showToast("Discordへ反映中...");
+
+      try {
+        const res = await fetch(`${API_BASE}/update`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            client_id: clientId,
+            details: inputs.details.value.trim(),
+            state: inputs.state.value.trim(),
+            buttons: [
+              { label: b1Label, url: b1Url },
+              { label: b2Label, url: b2Url }
+            ]
+          })
+        });
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          showToast("✨ Discordプロフィールに反映しました！");
+        } else {
+          showToast("エラー：" + (json.error || "反映できませんでした"), true);
+        }
+      } catch {
+        showToast("server.py が起動していません。ターミナルで python server.py を実行してください。", true);
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", async (e) => {
+      spawnRipple(e, e.currentTarget);
+      const clientId = inputs.clientId.value.trim();
+      try {
+        const res = await fetch(`${API_BASE}/clear`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client_id: clientId })
+        });
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          showToast("Discordのアクティビティ表示を消しました。");
+        } else {
+          showToast("エラー：" + (json.error || "解除できませんでした"), true);
+        }
+      } catch {
+        showToast("server.py が起動していません。", true);
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", (e) => {
+      spawnRipple(e, e.currentTarget);
+      preview.artIcon.textContent = "💎";
+      inputs.appName.value = "Aqua Studio";
+      inputs.details.value = "水色ガラスUIを制作中";
+      inputs.state.value = "VSCodeで実験中";
+      inputs.btn1Label.value = "GitHubを見る";
+      inputs.btn1Url.value = "https://github.com";
+      inputs.btn2Label.value = "ポートフォリオ";
+      inputs.btn2Url.value = "https://example.com";
+      seconds = 0;
+      syncPreview();
+      pulseCard();
+      showToast("入力内容を初期状態に戻しました。");
+    });
+
+    syncPreview();
+  </script>
+</body>
+</html>
