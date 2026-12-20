@@ -199,7 +199,6 @@
       opacity: 0.88;
     }
 
-    /* クリックで開閉する操作説明ドロワー */
     .guide-drawer {
       position: relative;
       display: none;
@@ -306,7 +305,8 @@
     }
 
     input[type="text"],
-    input[type="url"] {
+    input[type="url"],
+    input[type="number"] {
       width: 100%;
       padding: 10px 14px;
       border-radius: 13px;
@@ -320,7 +320,8 @@
     }
 
     input[type="text"]:focus,
-    input[type="url"]:focus {
+    input[type="url"]:focus,
+    input[type="number"]:focus {
       background: rgba(255, 255, 255, 0.95);
       border-color: var(--accent);
       box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28);
@@ -346,6 +347,10 @@
       font-weight: 800;
       color: #0284c7;
       margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .row-2 {
@@ -364,7 +369,7 @@
       position: relative;
       display: flex;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
 
@@ -376,10 +381,16 @@
       border-radius: 14px;
       font-weight: 700;
       font-size: 0.9rem;
-      transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
     }
 
-    button:active {
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    button:active:not(:disabled) {
       transform: scale(0.96);
     }
 
@@ -400,7 +411,7 @@
       100% { background-position: 0% 50%; }
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       filter: brightness(1.06);
       box-shadow: 0 10px 28px rgba(14, 165, 233, 0.55);
       transform: translateY(-1px);
@@ -413,8 +424,112 @@
       border: 1px solid rgba(255, 255, 255, 0.95);
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background: #ffffff;
+    }
+
+    .btn-small {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.78);
+      color: #0369a1;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+
+    .btn-small:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    .btn-danger-small {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.7);
+      color: #b91c1c;
+      border: 1px solid rgba(254, 202, 202, 0.95);
+    }
+
+    .btn-danger-small:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .rotation-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .interval-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .interval-box input[type="number"] {
+      width: 86px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .hint-note {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .queue-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      font-size: 0.78rem;
+      color: #0c4a6e;
+    }
+
+    .queue-item.active-item {
+      background: rgba(224, 242, 254, 0.95);
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.22);
+    }
+
+    .queue-text {
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .rotation-status-bar {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.55);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0369a1;
     }
 
     .ripple {
@@ -611,9 +726,9 @@
         </div>
         <ul class="guide-list">
           <li><strong>① Application IDの入手：</strong> <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord Developer Portal</a> で「New Application」を作り、General Information の <strong>APPLICATION ID</strong> をコピーして貼り付けます（自動保存されます）。</li>
-          <li><strong>② Discordアプリを起動：</strong> PC版のDiscordデスクトップアプリを開いた状態で、裏側サーバー（<code>python server.py</code>）を起動しておきます。</li>
+          <li><strong>② Discordアプリを起動：</strong> PC版のDiscordデスクトップアプリを開いた状態で、裏側サーバー（<code>server.py</code> / <code>.exe</code>）を起動しておきます。</li>
           <li><strong>③ テキストとボタンを設定：</strong> 1行目・2行目やボタンのラベル・URL（<code>https://</code>〜）を入力します。プリセットで一発切替もできます。</li>
-          <li><strong>④ 反映＆解除：</strong> 「Discordに反映」でプロフィールに表示され、「表示を消す」でオフにできます（※自分のボタンは自分からは押せません）。</li>
+          <li><strong>④ 自動切り替え（v1.0.1）：</strong> 登録したステータスを10秒以上の指定間隔で順番に自動切り替えできます。</li>
         </ul>
       </div>
 
@@ -671,6 +786,28 @@
         </div>
       </div>
 
+      <!-- v1.0.1 ローテーション機能 -->
+      <div class="btn-config-card">
+        <div class="btn-config-header">
+          <span>⏱️ 自動切り替え（ローテーション）</span>
+          <button id="addRotationBtn" class="btn-small" type="button">＋ 現在の設定を追加</button>
+        </div>
+
+        <div class="rotation-controls">
+          <div class="interval-box">
+            <label for="rotationInterval" style="margin: 0;">間隔（秒）:</label>
+            <input id="rotationInterval" type="number" min="10" step="1" value="15" />
+          </div>
+          <button id="startRotationBtn" class="btn-small" type="button">▶ 開始</button>
+          <button id="stopRotationBtn" class="btn-small" type="button" disabled>⏹ 停止</button>
+        </div>
+
+        <p class="hint-note">※ 下限は10秒です（10秒未満を指定した場合は自動で10秒に調整されます）。</p>
+
+        <ul id="rotationQueueList" class="queue-list"></ul>
+        <div id="rotationStatusText" class="rotation-status-bar">ローテーション: 停止中</div>
+      </div>
+
       <div class="btn-row">
         <button id="saveBtn" class="btn-primary" type="button">Discordに反映</button>
         <button id="clearBtn" class="btn-secondary" type="button">表示を消す</button>
@@ -709,6 +846,7 @@
   <script>
     const API_BASE = "http://127.0.0.1:5000";
     const STORAGE_KEY_CLIENT_ID = "aqua_glass_client_id";
+    const MIN_ROTATION_SEC = 10;
 
     const guideToggleBtn = document.getElementById("guideToggleBtn");
     const guideCloseBtn = document.getElementById("guideCloseBtn");
@@ -723,6 +861,15 @@
       btn1Url: document.getElementById("btn1Url"),
       btn2Label: document.getElementById("btn2Label"),
       btn2Url: document.getElementById("btn2Url"),
+    };
+
+    const rotationUi = {
+      interval: document.getElementById("rotationInterval"),
+      addBtn: document.getElementById("addRotationBtn"),
+      startBtn: document.getElementById("startRotationBtn"),
+      stopBtn: document.getElementById("stopRotationBtn"),
+      list: document.getElementById("rotationQueueList"),
+      status: document.getElementById("rotationStatusText"),
     };
 
     const preview = {
@@ -771,6 +918,9 @@
     };
 
     let seconds = 1;
+    let rotationQueue = [];
+    let activeRotationIndex = null;
+    let rotationPollTimer = null;
 
     function setGuideOpen(isOpen) {
       guideDrawer.classList.toggle("open", isOpen);
@@ -859,6 +1009,153 @@
       preview.toast.textContent = msg;
     }
 
+    function buildPayloadFromForm() {
+      const clientId = inputs.clientId.value.trim();
+      const b1Label = inputs.btn1Label.value.trim();
+      const b1Url = inputs.btn1Url.value.trim();
+      const b2Label = inputs.btn2Label.value.trim();
+      const b2Url = inputs.btn2Url.value.trim();
+
+      if (!clientId) {
+        return { error: "先に Discord Application ID を入力してください。" };
+      }
+      if ((b1Label && !isValidHttpUrl(b1Url)) || (b2Label && !isValidHttpUrl(b2Url))) {
+        return { error: "注意：ラベルがあるボタンのURLは https:// から始まる形式にしてください。" };
+      }
+
+      return {
+        payload: {
+          client_id: clientId,
+          app_name: inputs.appName.value.trim(),
+          details: inputs.details.value.trim(),
+          state: inputs.state.value.trim(),
+          buttons: [
+            { label: b1Label, url: b1Url },
+            { label: b2Label, url: b2Url }
+          ]
+        }
+      };
+    }
+
+    function getNormalizedInterval() {
+      const parsed = parseInt(rotationUi.interval.value, 10);
+      const safe = Number.isNaN(parsed) ? 15 : Math.max(MIN_ROTATION_SEC, parsed);
+      rotationUi.interval.value = String(safe);
+      return safe;
+    }
+
+    function renderRotationQueue() {
+      rotationUi.list.innerHTML = "";
+      rotationQueue.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.className = "queue-item" + (idx === activeRotationIndex ? " active-item" : "");
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "queue-text";
+        const dText = item.details || "（1行目なし）";
+        const sText = item.state || "（2行目なし）";
+        textSpan.textContent = `#${idx + 1} ${dText} / ${sText}`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger-small";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => {
+          rotationQueue.splice(idx, 1);
+          renderRotationQueue();
+        });
+
+        li.appendChild(textSpan);
+        li.appendChild(delBtn);
+        rotationUi.list.appendChild(li);
+      });
+    }
+
+    async function syncRotationStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/rotation/status`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.running) {
+          activeRotationIndex = typeof data.current_index === "number" ? data.current_index : 0;
+          const cur = data.current_preset || {};
+          rotationUi.status.textContent =
+            `ローテーション: 稼働中（${data.interval}秒ごと / #${activeRotationIndex + 1}: ${cur.details || "更新中"}）`;
+          rotationUi.startBtn.disabled = true;
+          rotationUi.stopBtn.disabled = false;
+        } else {
+          activeRotationIndex = null;
+          rotationUi.status.textContent = "ローテーション: 停止中";
+          rotationUi.startBtn.disabled = false;
+          rotationUi.stopBtn.disabled = true;
+        }
+        renderRotationQueue();
+      } catch {
+        // サーバー未起動時は無視
+      }
+    }
+
+    rotationUi.interval.addEventListener("change", () => {
+      getNormalizedInterval();
+    });
+
+    rotationUi.addBtn.addEventListener("click", (e) => {
+      spawnRipple(e, e.currentTarget);
+      const { payload, error } = buildPayloadFromForm();
+      if (error) {
+        showToast(error, true);
+        return;
+      }
+      rotationQueue.push(payload);
+      renderRotationQueue();
+      showToast(`ローテーション一覧に #${rotationQueue.length} を追加しました。`);
+    });
+
+    rotationUi.startBtn.addEventListener("click", async (e) => {
+      spawnRipple(e, e.currentTarget);
+      if (rotationQueue.length === 0) {
+        showToast("先に「＋ 現在の設定を追加」でステータスを1件以上追加してください。", true);
+        return;
+      }
+      const interval = getNormalizedInterval();
+      try {
+        const res = await fetch(`${API_BASE}/rotation/start`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            presets: rotationQueue,
+            interval
+          })
+        });
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          showToast(`⏱️ ${interval}秒ごとの自動切り替えを開始しました！`);
+          await syncRotationStatus();
+          if (!rotationPollTimer) {
+            rotationPollTimer = setInterval(syncRotationStatus, 2000);
+          }
+        } else {
+          showToast("エラー：" + (json.error || "開始できませんでした"), true);
+        }
+      } catch {
+        showToast("server.py が起動していません。ターミナルで python server.py を実行してください。", true);
+      }
+    });
+
+    rotationUi.stopBtn.addEventListener("click", async (e) => {
+      spawnRipple(e, e.currentTarget);
+      try {
+        const res = await fetch(`${API_BASE}/rotation/stop`, { method: "POST" });
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          showToast("自動切り替えを停止しました。");
+          await syncRotationStatus();
+        }
+      } catch {
+        showToast("server.py が起動していません。", true);
+      }
+    });
+
     Object.values(inputs).forEach((el) => {
       if (el !== inputs.clientId) {
         el.addEventListener("input", syncPreview);
@@ -895,26 +1192,13 @@
     document.getElementById("saveBtn").addEventListener("click", async (e) => {
       spawnRipple(e, e.currentTarget);
 
-      const clientId = inputs.clientId.value.trim();
-      const b1Label = inputs.btn1Label.value.trim();
-      const b1Url = inputs.btn1Url.value.trim();
-      const b2Label = inputs.btn2Label.value.trim();
-      const b2Url = inputs.btn2Url.value.trim();
-
-      const badBtn1 = b1Label && !isValidHttpUrl(b1Url);
-      const badBtn2 = b2Label && !isValidHttpUrl(b2Url);
-
       seconds = 0;
       preview.elapsed.textContent = "00:00 経過";
       pulseCard();
 
-      if (!clientId) {
-        showToast("先に Discord Application ID を入力してください。", true);
-        return;
-      }
-
-      if (badBtn1 || badBtn2) {
-        showToast("注意：ラベルがあるボタンのURLは https:// から始まる形式にしてください。", true);
+      const { payload, error } = buildPayloadFromForm();
+      if (error) {
+        showToast(error, true);
         return;
       }
 
@@ -924,15 +1208,7 @@
         const res = await fetch(`${API_BASE}/update`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            client_id: clientId,
-            details: inputs.details.value.trim(),
-            state: inputs.state.value.trim(),
-            buttons: [
-              { label: b1Label, url: b1Url },
-              { label: b2Label, url: b2Url }
-            ]
-          })
+          body: JSON.stringify(payload)
         });
         const json = await res.json();
         if (res.ok && json.ok) {
@@ -982,6 +1258,7 @@
     });
 
     syncPreview();
+    syncRotationStatus();
   </script>
 </body>
 </html>
